@@ -216,7 +216,10 @@ ARROW_FAMILIES: Final[dict[str, ArrowFamily]] = {
     ),
     "FixedSizeBinary": ArrowFamily(
         "binary",
-        params=(IntParam("byte_width", 1),),
+        # Arrow's byte_width is an int32; a larger value overflows
+        # ``pa.binary(width)`` with a bare OverflowError at schema build time
+        # instead of failing as InvalidTypeMapError here (#548).
+        params=(IntParam("byte_width", 1, 2_147_483_647),),
         builder="binary",
         probes=("is_fixed_size_binary",),
     ),
